@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Новости — интерактивное упражнение</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #d1d5db;
+      --correct: #dcfce7;
+      --correct-border: #22c55e;
+      --incorrect: #fee2e2;
+      --incorrect-border: #ef4444;
+      --accent: #2563eb;
+      --accent-dark: #1d4ed8;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 32px 18px 48px;
+    }
+
+    header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      margin-bottom: 0;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 1.7rem;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .practice-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(360px, 0.75fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .quiz-panel {
+      max-height: calc(100vh - 36px);
+      overflow-y: auto;
+      padding-right: 6px;
+      scroll-behavior: smooth;
+    }
+
+    .quiz-panel::-webkit-scrollbar {
+      width: 10px;
+    }
+
+    .quiz-panel::-webkit-scrollbar-track {
+      background: #e5e7eb;
+      border-radius: 999px;
+    }
+
+    .quiz-panel::-webkit-scrollbar-thumb {
+      background: #9ca3af;
+      border-radius: 999px;
+    }
+
+    .video-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+    }
+
+    .video-title {
+      font-weight: 800;
+      font-size: 1.15rem;
+      margin: 0 0 12px;
+    }
+
+    .video-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      border-radius: 14px;
+      background: #111827;
+    }
+
+    .video-frame iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    .video-link {
+      margin-top: 10px;
+      font-size: 0.95rem;
+      color: var(--muted);
+    }
+
+    .video-link a {
+      color: var(--accent);
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .video-link a:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 920px) {
+      .practice-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .video-card {
+        position: static;
+      }
+
+      .quiz-panel {
+        max-height: none;
+        overflow-y: visible;
+        padding-right: 0;
+      }
+    }
+
+    .question-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .question-card.correct {
+      background: var(--correct);
+      border-color: var(--correct-border);
+    }
+
+    .question-card.incorrect {
+      background: var(--incorrect);
+      border-color: var(--incorrect-border);
+    }
+
+    .question-title {
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .options {
+      display: grid;
+      gap: 8px;
+    }
+
+    label {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      cursor: pointer;
+    }
+
+    label:hover {
+      border-color: var(--accent);
+    }
+
+    input[type="radio"] {
+      margin-top: 4px;
+    }
+
+    .feedback {
+      margin-top: 12px;
+      font-weight: 600;
+      display: none;
+    }
+
+    .feedback.visible {
+      display: block;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 24px 0 16px;
+    }
+
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 12px 18px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .primary {
+      background: var(--accent);
+      color: white;
+    }
+
+    .primary:hover {
+      background: var(--accent-dark);
+    }
+
+    .secondary {
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    .result {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      font-weight: 700;
+      display: none;
+    }
+
+    .result.visible {
+      display: block;
+    }
+
+    .answer-key {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header>
+      <h1>Новости — интерактивное упражнение</h1>
+      <p class="subtitle">22.05.2026, 15:00. Выберите правильный вариант ответа.</p>
+    </header>
+
+    <div class="practice-layout">
+      <section class="video-card" aria-label="Видео выпуска новостей">
+      <p class="video-title">Видео выпуска</p>
+      <div class="video-frame">
+        <iframe
+          src="https://www.1tv.ru/embed/542750:11"
+          title="Выпуск новостей в 15:00 от 22.05.2026"
+          allow="encrypted-media; fullscreen; picture-in-picture"
+          allowfullscreen>
+        </iframe>
+      </div>
+      <p class="video-link">
+        Источник: <a href="https://www.1tv.ru/news/2026-05-22/542750" target="_blank" rel="noopener noreferrer">страница выпуска на сайте Первого канала</a>
+      </p>
+      </section>
+
+      <section class="quiz-panel" aria-label="Вопросы и варианты ответов">
+        <form id="quizForm"></form>
+
+        <div class="actions">
+      <button class="primary" type="button" onclick="checkAnswers()">Проверить ответы</button>
+      <button class="secondary" type="button" onclick="resetQuiz()">Сбросить</button>
+    </div>
+
+        <div id="result" class="result"></div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const questions = [
+      {
+        text: "Работы на развалинах общежития прекращались … .",
+        options: {
+          а: "в силу тщетности поисков выживших",
+          б: "в связи с обнаруженным снарядом",
+          в: "по причине риска повторной атаки"
+        },
+        answer: "в"
+      },
+      {
+        text: "Число пропавших без вести … .",
+        options: {
+          а: "восемь",
+          б: "может увеличиться",
+          в: "неизвестно"
+        },
+        answer: "а"
+      },
+      {
+        text: "Сотрудники полиции спасли подростка с … этажа.",
+        options: {
+          а: "первого",
+          б: "второго",
+          в: "пятого"
+        },
+        answer: "б"
+      },
+      {
+        text: "Мирошник считает, что удар по общежитию — … .",
+        options: {
+          а: "месть",
+          б: "часть большой игры",
+          в: "отвлекающий манёвр"
+        },
+        answer: "а"
+      },
+      {
+        text: "Благодаря взятому населённому пункту можно … .",
+        options: {
+          а: "быстрее наступать",
+          б: "передохнуть",
+          в: "построить линию обороны"
+        },
+        answer: "а"
+      },
+      {
+        text: "Путин … с президентом Узбекистана.",
+        options: {
+          а: "разработал план",
+          б: "подтвердили старые планы",
+          в: "попытались найти точки соприкосновения во внешней политике"
+        },
+        answer: "а"
+      },
+      {
+        text: "В СНГ первым делом построены … .",
+        options: {
+          а: "вокзалы",
+          б: "дороги",
+          в: "каналы"
+        },
+        answer: "в"
+      },
+      {
+        text: "Здоровье можно сохранить, если … .",
+        options: {
+          а: "бороться за него",
+          б: "учитывать разные факторы",
+          в: "развивать медицину в странах"
+        },
+        answer: "б"
+      },
+      {
+        text: "Самое главное в борьбе с раком — … .",
+        options: {
+          а: "передовые технологии",
+          б: "доступность информации",
+          в: "индивидуальный подход"
+        },
+        answer: "б"
+      },
+      {
+        text: "В случае с раком нужно действовать … .",
+        options: {
+          а: "быстро",
+          б: "по учебнику",
+          в: "нестандартно"
+        },
+        answer: "в"
+      },
+      {
+        text: "Ленинградский вокзал … .",
+        options: {
+          а: "на ближайшие два года будет закрыт",
+          б: "скоро предстанет в новом виде",
+          в: "сохранил свой исторический вид"
+        },
+        answer: "в"
+      },
+      {
+        text: "Архитекторы из Петербурга видят дворы будущего … .",
+        options: {
+          а: "роботизированными",
+          б: "без машин",
+          в: "как часть домов"
+        },
+        answer: "б"
+      },
+      {
+        text: "Проекты для молодёжи помогают … .",
+        options: {
+          а: "воспользоваться социальным лифтом",
+          б: "обрести стабильность",
+          в: "почувствовать самостоятельность"
+        },
+        answer: "б"
+      },
+      {
+        text: "Блогер и больная сахарным диабетом считает, что появление на федеральном канале … .",
+        options: {
+          а: "долгожданное",
+          б: "закономерное",
+          в: "удивительное"
+        },
+        answer: "в"
+      },
+      {
+        text: "Девушка из Луганска считает, что главное — … .",
+        options: {
+          а: "стимул",
+          б: "эмоции",
+          в: "команда"
+        },
+        answer: "в"
+      }
+    ];
+
+    const form = document.getElementById("quizForm");
+
+    function renderQuiz() {
+      form.innerHTML = questions.map((q, index) => {
+        const number = index + 1;
+        const optionsHtml = Object.entries(q.options).map(([letter, option]) => `
+          <label>
+            <input type="radio" name="q${number}" value="${letter}" />
+            <span><strong>${letter})</strong> ${option}</span>
+          </label>
+        `).join("");
+
+        return `
+          <section class="question-card" id="card${number}">
+            <div class="question-title">${number}. ${q.text}</div>
+            <div class="options">${optionsHtml}</div>
+            <div class="feedback" id="feedback${number}"></div>
+          </section>
+        `;
+      }).join("");
+    }
+
+    function checkAnswers() {
+      let score = 0;
+      let unanswered = 0;
+
+      questions.forEach((q, index) => {
+        const number = index + 1;
+        const selected = document.querySelector(`input[name="q${number}"]:checked`);
+        const card = document.getElementById(`card${number}`);
+        const feedback = document.getElementById(`feedback${number}`);
+
+        card.classList.remove("correct", "incorrect");
+        feedback.classList.add("visible");
+
+        if (!selected) {
+          unanswered += 1;
+          feedback.textContent = `Нет ответа. Правильный ответ: ${q.answer}) ${q.options[q.answer]}`;
+          card.classList.add("incorrect");
+          return;
+        }
+
+        if (selected.value === q.answer) {
+          score += 1;
+          feedback.textContent = "Верно.";
+          card.classList.add("correct");
+        } else {
+          feedback.textContent = `Неверно. Правильный ответ: ${q.answer}) ${q.options[q.answer]}`;
+          card.classList.add("incorrect");
+        }
+      });
+
+      const result = document.getElementById("result");
+      result.classList.add("visible");
+      result.innerHTML = `Результат: ${score} из ${questions.length}.` +
+        (unanswered ? `<div class="answer-key">Без ответа: ${unanswered}.</div>` : "") +
+        `<div class="answer-key">Ключ: ${questions.map(q => q.answer).join(" ")}</div>`;
+
+      result.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    function resetQuiz() {
+      form.reset();
+      document.querySelectorAll(".question-card").forEach(card => {
+        card.classList.remove("correct", "incorrect");
+      });
+      document.querySelectorAll(".feedback").forEach(feedback => {
+        feedback.classList.remove("visible");
+        feedback.textContent = "";
+      });
+      const result = document.getElementById("result");
+      result.classList.remove("visible");
+      result.textContent = "";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    renderQuiz();
+  </script>
+</body>
+</html>
